@@ -9,3 +9,6 @@ Install from a checkout with npm pack then npm install ./paygrade-table-kit-1.0.
     console.log(cell("e5,4")) // {grade:"E-5",band:4}
 
 Invalid inputs throw. Band zero denotes the first column. Supply only simple unquoted keys. Report schema issues via GitHub Issues. MIT.
+
+## Go CSV reader
+Use go get github.com/jiankn/paygrade-table-kit@v1.0.0 and import the module as paygrade. Call paygrade.Read(reader) on headerless CSV with canonical grades such as E-5,4. Quoted fields are supported. Errors reject the whole import, including duplicate keys. Run go test ./... for examples.
