@@ -1,0 +1,1 @@
+{"name":"paygrade-key-check","main":"worker.mjs","compatibility_date":"2026-01-01","assets":{"directory":"./api","binding":"ASSETS"},"workers_dev":true}

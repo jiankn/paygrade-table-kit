@@ -1,0 +1,1 @@
+{"name":"paygrade-table-kit","version":"1.0.0","private":true,"type":"module","exports":"./keys.mjs","files":["keys.mjs"],"license":"MIT","repository":"github:jiankn/paygrade-table-kit","bugs":"https://github.com/jiankn/paygrade-table-kit/issues","scripts":{"test":"node test.mjs","build":"node build.mjs"}}

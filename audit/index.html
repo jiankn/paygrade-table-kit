@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Duplicate cell inspector · 2026</title>
+<style>body{margin:5vh auto;padding:0 5%;max-width:760px;background:#f5f7f2;color:#132f38;font:17px/1.55 system-ui}h1{font: bold clamp(30px,5vw,48px) Georgia;margin:12px 0}a,small{color:#00675d}textarea,pre{display:block;width:100%;box-sizing:border-box;background:white;padding:16px;border:1px solid #abc4bd;border-radius:8px;font:16px/1.5 monospace;max-height:320px;overflow:auto}button{background:#00675d;color:white;border:0;padding:12px 22px;margin:12px 8px 0 0;border-radius:6px;cursor:pointer}footer{font-size:14px}</style>
+<small>2026 &nbsp; / &nbsp; TABLE ENGINEERING</small><h1>Duplicate cell inspector</h1><p>Check a two-column export before import. Paste grade,band pairs without a header or quotes. Repeated cells reference the first matching line.</p>
+<label>Input<textarea rows=4 id=raw maxlength=20000>e5,4
+W2,6
+E-5,4
+O2,5</textarea></label><button id=go>Run locally</button><button id=save>Download result</button>
+<pre aria-live=polite id=result></pre>
+<footer>Compare keys with the <a href="https://militarypaychart.org/">grade and service columns</a>. Column labels (0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40) use 0 for the first column. Keys describe table structure only. A valid pair may have no payable rate.
+<details><summary>Accepted grades</summary>E-1 · E-2 · E-3 · E-4 · E-5 · E-6 · E-7 · E-8 · E-9 · O-1 · O-10 · O-1E · O-2 · O-2E · O-3 · O-3E · O-4 · O-5 · O-6 · O-7 · O-8 · O-9 · W-1 · W-2 · W-3 · W-4 · W-5</details>
+<a href="https://github.com/jiankn/paygrade-table-kit">Source &amp; tests</a> · Independent project · MIT · 1.0.0</footer>
+<script>const grades=["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","O-1","O-10","O-1E","O-2","O-2E","O-3","O-3E","O-4","O-5","O-6","O-7","O-8","O-9","W-1","W-2","W-3","W-4","W-5"], bands=[0,2,3,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];function grade(raw){
+ const g=String(raw).trim().toUpperCase().replace(/^([EOW])[ -]?(\d+E?)$/, '$1-$2')
+ if(!grades.includes(g))throw Error('Unknown grade: '+raw)
+ return g
+}
+function cell(raw){
+ const [g,b,...rest]=String(raw).split(',')
+ if(rest.length||!bands.map(String).includes(b?.trim()))throw Error('Expected grade,band with a listed column')
+ return {grade:grade(g),band:Number(b)}
+}
+function run(mode,input){
+ const rows=input.trim().split(/\r?\n/)
+ if(mode===1)return rows.map(r=>{try{return grade(r)}catch{return 'INVALID'}}).join('\n')
+ if(mode===2)return JSON.stringify(cell(input),null,2)
+ if(mode===3){
+ const seen=new Map()
+ return rows.map((r,i)=>{try{const c=cell(r),key=c.grade+','+c.band
+ if(seen.has(key))return 'Line '+(i+1)+' repeats line '+seen.get(key)+' ('+key+')'
+ seen.set(key,i+1);return ''}catch(e){return 'Line '+(i+1)+': '+e.message}}).filter(Boolean).join('\n')||'All '+rows.length+' keys unique and valid'
+ }
+ if(mode===4)return JSON.stringify([...new Set(rows.map(grade))].flatMap(grade=>bands.map(band=>({grade,band,value:null}))),null,2)
+ return JSON.stringify(rows.map(cell),null,2)
+}
+
+const input=document.querySelector('textarea'),out=document.querySelector('pre')
+function refresh(){try{out.textContent=run(3,input.value)}catch(e){out.textContent=e.message}}
+go.onclick=refresh;input.oninput=()=>out.textContent='';refresh()
+save.onclick=()=>{refresh();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.textContent]));a.download='audit.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+</script></html>
